@@ -34,6 +34,8 @@ dependencies {
     compileOnly "com.ldtteam:minecolonies:${minecolonies_version}"
     compileOnly "com.ldtteam:structurize:${structurize_version}"
     compileOnly "com.ldtteam:blockui:${blockui_version}"
+    compileOnly("com.ldtteam:domum-ornamentum:${domum_version}") { transitive = false }
+    compileOnly("com.ldtteam:multipiston:${multipiston_version}") { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {
