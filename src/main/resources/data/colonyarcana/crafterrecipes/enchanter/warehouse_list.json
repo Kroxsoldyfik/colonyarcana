@@ -1,0 +1,23 @@
+{
+  "type": "recipe",
+  "crafter": "enchanter_custom",
+  "inputs": [
+    {
+      "id": "minecraft:book"
+    },
+    {
+      "id": "minecraft:ender_pearl"
+    },
+    {
+      "id": "minecraft:lapis_lazuli",
+      "count": 3
+    }
+  ],
+  "intermediate": "minecraft:air",
+  "min-building-level": 2,
+  "result": {
+    "count": 1,
+    "id": "colonyarcana:warehouse_list"
+  },
+  "show-tooltip": true
+}

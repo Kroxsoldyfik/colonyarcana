@@ -1,0 +1,21 @@
+package de.colonyarcana;
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems
+{
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ColonyArcana.MOD_ID);
+
+    public static final DeferredItem<Item> MAGIC_RESOURCE_SCROLL =
+      ITEMS.register("magic_resource_scroll", () -> new MagicResourceScrollItem(new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final DeferredItem<Item> WAREHOUSE_LIST =
+      ITEMS.register("warehouse_list", () -> new WarehouseListItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
+    private ModItems()
+    {
+    }
+}

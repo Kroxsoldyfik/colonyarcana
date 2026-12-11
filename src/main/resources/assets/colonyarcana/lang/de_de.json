@@ -1,0 +1,8 @@
+{
+  "item.colonyarcana.magic_resource_scroll": "Magische Werkstoffliste",
+  "item.colonyarcana.magic_resource_scroll.desc": "Zählt den Bestand aller Lagerhäuser der Kolonie und ist immer aktuell.",
+  "item.colonyarcana.warehouse_list": "Lagerhausliste",
+  "item.colonyarcana.warehouse_list.desc": "Rechtsklick: durchsuchbare Liste aller Gegenstände in den Lagerhäusern der Kolonie.",
+  "gui.colonyarcana.search": "Suchen ...",
+  "gui.colonyarcana.empty": "Nichts gefunden."
+}

@@ -1,0 +1,22 @@
+{
+  "type": "recipe",
+  "crafter": "enchanter_custom",
+  "inputs": [
+    {
+      "id": "minecolonies:resourcescroll"
+    },
+    {
+      "id": "minecraft:ender_eye"
+    },
+    {
+      "id": "minecraft:echo_shard"
+    }
+  ],
+  "intermediate": "minecraft:air",
+  "min-building-level": 3,
+  "result": {
+    "count": 1,
+    "id": "colonyarcana:magic_resource_scroll"
+  },
+  "show-tooltip": true
+}

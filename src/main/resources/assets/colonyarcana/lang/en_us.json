@@ -1,0 +1,8 @@
+{
+  "item.colonyarcana.magic_resource_scroll": "Magic Resource Scroll",
+  "item.colonyarcana.magic_resource_scroll.desc": "Counts the stock of all warehouses in the colony and is always up to date.",
+  "item.colonyarcana.warehouse_list": "Warehouse List",
+  "item.colonyarcana.warehouse_list.desc": "Right-click: searchable list of all items in the colony's warehouses.",
+  "gui.colonyarcana.search": "Search ...",
+  "gui.colonyarcana.empty": "Nothing found."
+}
