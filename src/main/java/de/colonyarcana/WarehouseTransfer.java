@@ -36,7 +36,7 @@ public final class WarehouseTransfer
                 final BlockEntity entity = level.getBlockEntity(pos);
                 if (entity instanceof TileEntityRack rack)
                 {
-                    final IItemHandler handler = rack.getItemHandlerCap(null);
+                    final IItemHandler handler = rack.getItemHandlerCap();
                     if (handler != null)
                     {
                         rest = ItemHandlerHelper.insertItem(handler, rest, false);
@@ -64,7 +64,7 @@ public final class WarehouseTransfer
                 {
                     continue;
                 }
-                final IItemHandler handler = rack.getItemHandlerCap(null);
+                final IItemHandler handler = rack.getItemHandlerCap();
                 if (handler == null)
                 {
                     continue;
