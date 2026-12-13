@@ -2,6 +2,8 @@ package de.colonyarcana.network;
 
 import de.colonyarcana.ColonyArcana;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,9 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Server -> Client: Gegenstaende und Mengen aller Lagerhaeuser.
+ * Server -> Client: Gegenstaende und Mengen aller Lagerhaeuser, optional mit dem Briefkasten, ueber den angefordert wird.
  */
-public record InventoryPayload(List<Entry> entries) implements CustomPacketPayload
+public record InventoryPayload(List<Entry> entries, Optional<BlockPos> mailbox) implements CustomPacketPayload
 {
     public static final int MAX_ENTRIES = 4000;
 
@@ -27,7 +29,8 @@ public record InventoryPayload(List<Entry> entries) implements CustomPacketPaylo
       StreamCodec.composite(ItemStack.STREAM_CODEC, Entry::stack, ByteBufCodecs.VAR_INT, Entry::count, Entry::new);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, InventoryPayload> STREAM_CODEC =
-      StreamCodec.composite(ENTRY_CODEC.apply(ByteBufCodecs.list(MAX_ENTRIES)), InventoryPayload::entries, InventoryPayload::new);
+      StreamCodec.composite(ENTRY_CODEC.apply(ByteBufCodecs.list(MAX_ENTRIES)), InventoryPayload::entries,
+        ByteBufCodecs.optional(BlockPos.STREAM_CODEC), InventoryPayload::mailbox, InventoryPayload::new);
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type()

@@ -4,12 +4,11 @@ license = "GPL-3.0-only"
 
 [[mods]]
 modId = "colonyarcana"
-version = "0.2.0"
+version = "0.4.0"
 displayName = "Colony Arcana"
 description = '''
-Erweiterung fuer MineColonies: Die magische Werkstoffliste zaehlt den Bestand aller Lagerhaeuser
-der Kolonie zusammen und ist immer aktuell. Dazu: Lagerhausliste mit Suche, Diagnose haengender Bewohner,
-Schutzbedarf und Prioritaets-Voreinstellungen per Befehl.
+Magische Zusaetze fuer MineColonies: magische Werkstoffliste, Lagerhausliste mit Regalmarkierung, Rolle der Versammlung
+und magischer Briefkasten mit Zwischenlager.
 '''
 
 [[dependencies.colonyarcana]]

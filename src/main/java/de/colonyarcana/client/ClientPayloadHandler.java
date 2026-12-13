@@ -5,9 +5,16 @@ import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.core.client.gui.WindowResourceList;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingBuilder;
+import com.minecolonies.api.util.MessageUtils;
+import com.minecolonies.core.client.render.worldevent.HighlightManager;
+import com.minecolonies.core.client.render.worldevent.highlightmanager.TimedBoxRenderData;
 import de.colonyarcana.network.InventoryPayload;
+import de.colonyarcana.network.LocationsPayload;
 import de.colonyarcana.network.SnapshotPayload;
+import java.time.Duration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -15,6 +22,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public final class ClientPayloadHandler
 {
+    private static final String HIGHLIGHT_KEY = "colonyarcanaHighlight";
+
     private ClientPayloadHandler()
     {
     }
@@ -45,6 +54,42 @@ public final class ClientPayloadHandler
 
     public static void handleInventory(final InventoryPayload payload, final IPayloadContext ctx)
     {
-        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new WarehouseListScreen(payload.entries())));
+        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new WarehouseListScreen(payload.entries(), payload.mailbox())));
+    }
+
+    public static void handleLocations(final LocationsPayload payload, final IPayloadContext ctx)
+    {
+        ctx.enqueueWork(() ->
+        {
+            final Minecraft minecraft = Minecraft.getInstance();
+            HighlightManager.clearHighlightsForKey(HIGHLIGHT_KEY);
+
+            if (payload.locations().isEmpty())
+            {
+                if (minecraft.player != null)
+                {
+                    minecraft.player.displayClientMessage(Component.translatable("message.colonyarcana.not_found"), false);
+                }
+                return;
+            }
+
+            if (minecraft.player != null)
+            {
+                MessageUtils.format("com.minecolonies.coremod.locating").sendTo(minecraft.player);
+            }
+
+            for (final LocationsPayload.Location location : payload.locations())
+            {
+                final int count = location.count();
+                // Wie bei MineColonies: rot bei 1 Stueck, gelb bei 32, gruen ab 64
+                final int color = 0x80000000 | (Mth.clamp((int) (0xff * (2.0f - count / 32.0f)), 0, 255) << 16)
+                                    | (Mth.clamp((int) (0xff * count / 32.0f), 0, 255) << 8);
+                HighlightManager.addHighlight(HIGHLIGHT_KEY, location.pos().toString(),
+                  new TimedBoxRenderData(location.pos())
+                    .setDuration(Duration.ofSeconds(60))
+                    .addText(String.valueOf(count))
+                    .setColor(color));
+            }
+        });
     }
 }

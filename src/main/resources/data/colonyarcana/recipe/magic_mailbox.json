@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ESE",
+    "SLS",
+    "ESE"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_chest"
+    },
+    "S": {
+      "item": "minecraft:shulker_box"
+    },
+    "L": {
+      "item": "colonyarcana:warehouse_list"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "colonyarcana:magic_mailbox"
+  }
+}

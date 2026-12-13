@@ -1,16 +1,21 @@
 # Colony Arcana
 
-Erweiterung für MineColonies 1.1.1420 (Minecraft 1.21.1, NeoForge). Hängt nicht per Mixin in MineColonies ein.
-
-## Gegenstände (im Zauberturm / Enchanter herstellbar, Rezepte unter `data/colonyarcana/crafterrecipes/enchanter/`)
+Magische Zusätze für MineColonies 1.1.1420 (Minecraft 1.21.1, NeoForge). Greift nicht per Mixin in MineColonies ein.
+Alle Gegenstände werden im Zauberturm (Enchanter) hergestellt, die Rezepte stehen unter
+`data/colonyarcana/crafterrecipes/enchanter/` und lassen sich dort ändern.
 
 - **Magische Werkstoffliste** (Stufe 3): Werkstoffliste + Enderauge + Echo-Splitter. Wie die normale Werkstoffliste mit einer
-  Bauarbeiter-Hütte verknüpfen (Schleichen + Rechtsklick), zählt den Bestand aber über alle Lagerhäuser der Kolonie.
-- **Lagerhausliste** (Stufe 2): Buch + Enderperle + 3 Lapislazuli. Rechtsklick öffnet eine durchsuchbare Liste aller Gegenstände.
+  Bauarbeiter-Hütte verknüpft (Schleichen + Rechtsklick), zählt aber den Bestand aller Lagerhäuser.
+- **Lagerhausliste** (Stufe 2): Buch + Enderperle + 3 Lapislazuli. Durchsuchbare Liste aller Gegenstände; ein Klick auf einen
+  Eintrag markiert 60 Sekunden lang die Regale mit dem Gegenstand.
+- **Rolle der Versammlung** (Stufe 3): Rolle der Wächterhilfe + Ziegenhorn + 2 Enderperlen. Teleportiert alle Wächter, deren
+  Wachtürme mit dem Versammlungsbanner im Inventar verknüpft sind, zum Spieler. Nur innerhalb der Kolonie, die Rolle verbraucht sich.
+  Vorher einmal per Schleichen + Rechtsklick auf ein Gebäude der Kolonie verknüpfen.
 
-## Befehle (`/colonyarcana ...`)
+Diagnose, Schutz und Prioritäten stehen jetzt in der eigenen Mod Colony Overseer.
 
-- `security`: Wächter und Sicherheitsfaktor der nächsten Kolonie, mit der Zahl der Wächter, die für Faktor 1,0 und 2,0 fehlen.
-- `diagnose` / `diagnose all`: Bewohner mit möglichen Gründen, warum sie nicht arbeiten.
-- `watch on|off`: Warnung im Chat, wenn ein Bewohner tagsüber etwa 5 Minuten untätig ist (standardmäßig an).
-- `priorities essen|bauen|standard`: setzt die Abholpriorität nach Kategorie (Landwirtschaft / Essen / Bauen).
+- **Magischer Briefkasten** (Werkbank): 4 Endertruhen (Ecken) + 4 Shulkerkisten (Kanten) + Lagerhausliste (Mitte).
+  Eine Truhe, die in einer Kolonie stehen muss. Obere Reihe = **Einwurf**: Alles, was dort liegt, wird nach wenigen Sekunden
+  automatisch in die Lagerhäuser der Kolonie gelegt. Die zwei Reihen darunter = **Zwischenlager**, dort bleibt alles liegen.
+  Schleichen + Rechtsklick mit leerer Hand (oder Rechtsklick mit der Lagerhausliste) öffnet die Liste aller Lagerhaus-Gegenstände;
+  ein Klick auf einen Eintrag liefert einen Stapel in das Zwischenlager (Lieferung nach wenigen Sekunden, höchstens 18 offene Anforderungen).

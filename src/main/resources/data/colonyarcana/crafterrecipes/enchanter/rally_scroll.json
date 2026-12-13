@@ -1,0 +1,23 @@
+{
+  "type": "recipe",
+  "crafter": "enchanter_custom",
+  "inputs": [
+    {
+      "id": "minecolonies:scroll_guard_help"
+    },
+    {
+      "id": "minecraft:goat_horn"
+    },
+    {
+      "id": "minecraft:ender_pearl",
+      "count": 2
+    }
+  ],
+  "intermediate": "minecraft:air",
+  "min-building-level": 3,
+  "result": {
+    "count": 1,
+    "id": "colonyarcana:rally_scroll"
+  },
+  "show-tooltip": true
+}
