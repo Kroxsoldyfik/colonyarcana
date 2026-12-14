@@ -6,10 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -220,7 +222,14 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         super.saveAdditional(tag, registries);
-        tag.put("Items", container.createTag(registries));
+        final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        for (int slot = 0; slot < SIZE; slot++)
+        {
+            items.set(slot, container.getItem(slot));
+        }
+        final CompoundTag slots = new CompoundTag();
+        ContainerHelper.saveAllItems(slots, items, registries);
+        tag.put("Slots", slots);
         tag.putInt("RequestAmount", requestAmount);
     }
 
@@ -228,7 +237,12 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         super.loadAdditional(tag, registries);
-        container.fromTag(tag.getList("Items", 10), registries);
+        final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag.getCompound("Slots"), items, registries);
+        for (int slot = 0; slot < SIZE; slot++)
+        {
+            container.setItem(slot, items.get(slot));
+        }
         if (tag.contains("RequestAmount"))
         {
             requestAmount = Mth.clamp(tag.getInt("RequestAmount"), 1, MAX_AMOUNT);

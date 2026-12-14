@@ -5,24 +5,68 @@
     "body": "colonyarcana:block/mailbox_body",
     "lid": "colonyarcana:block/mailbox_lid",
     "lidtop": "colonyarcana:block/mailbox_lidtop",
-    "latch": "colonyarcana:block/mailbox_latch"
+    "latch": "colonyarcana:block/mailbox_latch",
+    "trim": "colonyarcana:block/mailbox_trim"
   },
   "elements": [
     {
-      "from": [1, 0, 1],
-      "to": [15, 9, 15],
+      "comment": "Fuesse",
+      "from": [1, 0, 1], "to": [3, 1, 3],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}, "down": {"texture": "#trim"}}
+    },
+    {
+      "from": [13, 0, 1], "to": [15, 1, 3],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}, "down": {"texture": "#trim"}}
+    },
+    {
+      "from": [1, 0, 13], "to": [3, 1, 15],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}, "down": {"texture": "#trim"}}
+    },
+    {
+      "from": [13, 0, 13], "to": [15, 1, 15],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}, "down": {"texture": "#trim"}}
+    },
+    {
+      "comment": "Koerper",
+      "from": [1, 1, 1], "to": [15, 9, 15],
       "faces": {
-        "north": {"uv": [1, 7, 15, 16], "texture": "#body"},
-        "east": {"uv": [1, 7, 15, 16], "texture": "#body"},
-        "south": {"uv": [1, 7, 15, 16], "texture": "#body"},
-        "west": {"uv": [1, 7, 15, 16], "texture": "#body"},
-        "down": {"uv": [1, 1, 15, 15], "texture": "#body", "cullface": "down"},
+        "north": {"uv": [1, 7, 15, 15], "texture": "#body"},
+        "east": {"uv": [1, 7, 15, 15], "texture": "#body"},
+        "south": {"uv": [1, 7, 15, 15], "texture": "#body"},
+        "west": {"uv": [1, 7, 15, 15], "texture": "#body"},
         "up": {"uv": [1, 1, 15, 15], "texture": "#body"}
       }
     },
     {
-      "from": [1, 9, 1],
-      "to": [15, 14, 15],
+      "comment": "Eckpfosten",
+      "from": [0.5, 1, 0.5], "to": [2.5, 9, 2.5],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}}
+    },
+    {
+      "from": [13.5, 1, 0.5], "to": [15.5, 9, 2.5],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}}
+    },
+    {
+      "from": [0.5, 1, 13.5], "to": [2.5, 9, 15.5],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}}
+    },
+    {
+      "from": [13.5, 1, 13.5], "to": [15.5, 9, 15.5],
+      "faces": {"north": {"texture": "#trim"}, "east": {"texture": "#trim"}, "south": {"texture": "#trim"}, "west": {"texture": "#trim"}}
+    },
+    {
+      "comment": "Band um den Koerper",
+      "from": [0.5, 4, 0.5], "to": [15.5, 5, 15.5],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "east": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "west": {"uv": [0, 0, 16, 2], "texture": "#trim"}
+      }
+    },
+    {
+      "comment": "Deckel",
+      "from": [1, 9, 1], "to": [15, 14, 15],
       "faces": {
         "north": {"uv": [1, 3, 15, 8], "texture": "#lid"},
         "east": {"uv": [1, 3, 15, 8], "texture": "#lid"},
@@ -33,16 +77,50 @@
       }
     },
     {
-      "from": [7, 7, 0],
-      "to": [9, 11, 1],
+      "comment": "Deckelrand",
+      "from": [0.5, 9, 0.5], "to": [15.5, 10.5, 15.5],
       "faces": {
-        "north": {"uv": [0, 0, 2, 4], "texture": "#latch"},
-        "east": {"uv": [0, 0, 1, 4], "texture": "#latch"},
-        "south": {"uv": [0, 0, 2, 4], "texture": "#latch"},
-        "west": {"uv": [0, 0, 1, 4], "texture": "#latch"},
-        "down": {"uv": [0, 0, 2, 1], "texture": "#latch"},
-        "up": {"uv": [0, 0, 2, 1], "texture": "#latch"}
+        "north": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "east": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#trim"},
+        "west": {"uv": [0, 0, 16, 2], "texture": "#trim"}
       }
+    },
+    {
+      "comment": "Platte mit Enderauge auf dem Deckel",
+      "from": [4, 14, 4], "to": [12, 15, 12],
+      "faces": {
+        "north": {"uv": [4, 0, 12, 1], "texture": "#trim"},
+        "east": {"uv": [4, 0, 12, 1], "texture": "#trim"},
+        "south": {"uv": [4, 0, 12, 1], "texture": "#trim"},
+        "west": {"uv": [4, 0, 12, 1], "texture": "#trim"},
+        "up": {"uv": [4, 4, 12, 12], "texture": "#lidtop"}
+      }
+    },
+    {
+      "comment": "Verschluss vorn",
+      "from": [7, 7, -0.5], "to": [9, 12, 1],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 5], "texture": "#latch"},
+        "east": {"uv": [0, 0, 1.5, 5], "texture": "#latch"},
+        "south": {"uv": [0, 0, 2, 5], "texture": "#latch"},
+        "west": {"uv": [0, 0, 1.5, 5], "texture": "#latch"},
+        "up": {"uv": [0, 0, 2, 1.5], "texture": "#latch"},
+        "down": {"uv": [0, 0, 2, 1.5], "texture": "#latch"}
+      }
+    },
+    {
+      "comment": "Leuchtsteine an den Seiten",
+      "from": [15, 6, 7], "to": [16, 8, 9],
+      "faces": {"east": {"uv": [0, 0, 2, 2], "texture": "#latch"}, "north": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "south": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "up": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "down": {"uv": [0, 0, 1, 2], "texture": "#latch"}}
+    },
+    {
+      "from": [0, 6, 7], "to": [1, 8, 9],
+      "faces": {"west": {"uv": [0, 0, 2, 2], "texture": "#latch"}, "north": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "south": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "up": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "down": {"uv": [0, 0, 1, 2], "texture": "#latch"}}
+    },
+    {
+      "from": [7, 6, 15], "to": [9, 8, 16],
+      "faces": {"south": {"uv": [0, 0, 2, 2], "texture": "#latch"}, "east": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "west": {"uv": [0, 0, 1, 2], "texture": "#latch"}, "up": {"uv": [0, 0, 2, 1], "texture": "#latch"}, "down": {"uv": [0, 0, 2, 1], "texture": "#latch"}}
     }
   ]
 }
