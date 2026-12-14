@@ -139,7 +139,8 @@ public final class ServerPayloadHandler
             final List<InventoryPayload.Entry> limited =
               entries.size() > InventoryPayload.MAX_ENTRIES ? new ArrayList<>(entries.subList(0, InventoryPayload.MAX_ENTRIES)) : entries;
 
-            PacketDistributor.sendToPlayer(player, new InventoryPayload(limited, mailbox));
+            final int amount = mailbox.isPresent() && level.getBlockEntity(mailbox.get()) instanceof MagicMailboxBlockEntity box ? box.getRequestAmount() : 0;
+            PacketDistributor.sendToPlayer(player, new InventoryPayload(limited, mailbox, amount));
         }
         catch (final Exception e)
         {
@@ -228,11 +229,26 @@ public final class ServerPayloadHandler
 
             if (level.getBlockEntity(pos) instanceof MagicMailboxBlockEntity mailbox && mailbox.queueRequest(payload.stack()))
             {
-                player.displayClientMessage(Component.translatable("message.colonyarcana.mailbox.requested", payload.stack().getHoverName()), true);
+                player.displayClientMessage(Component.translatable("message.colonyarcana.mailbox.requested", mailbox.getRequestAmount(), payload.stack().getHoverName()), true);
             }
             else
             {
                 player.displayClientMessage(Component.translatable("message.colonyarcana.mailbox.busy"), true);
+            }
+        });
+    }
+
+    /**
+     * Briefkasten: gewuenschte Liefermenge setzen.
+     */
+    public static void handleSetAmount(final SetAmountPayload payload, final IPayloadContext ctx)
+    {
+        ctx.enqueueWork(() ->
+        {
+            if (ctx.player() instanceof ServerPlayer player && isNearMailbox(player, payload.mailbox())
+                  && player.level().getBlockEntity(payload.mailbox()) instanceof MagicMailboxBlockEntity mailbox)
+            {
+                mailbox.setRequestAmount(payload.amount());
             }
         });
     }

@@ -15,9 +15,13 @@
   "message.colonyarcana.rally.no_guards": "Es gibt keine Wächter, die zu dir gerufen werden können.",
   "message.colonyarcana.rally.success": "%s Wächter wurden zu dir gerufen.",
   "block.colonyarcana.magic_mailbox": "Magischer Briefkasten",
-  "container.colonyarcana.magic_mailbox": "Briefkasten (oben: Einwurf, darunter: Zwischenlager)",
-  "gui.colonyarcana.hint_mailbox": "Klick auf einen Eintrag liefert einen Stapel in den Briefkasten.",
-  "message.colonyarcana.mailbox.requested": "Angefordert: %s (Lieferung in wenigen Sekunden)",
+  "container.colonyarcana.magic_mailbox": "Magischer Briefkasten",
+  "gui.colonyarcana.hint_mailbox": "Klick auf einen Eintrag liefert %s Stück in die Lieferung.",
+  "message.colonyarcana.mailbox.requested": "Angefordert: %s x %s (Lieferung in wenigen Sekunden)",
   "message.colonyarcana.mailbox.busy": "Zu viele offene Anforderungen, bitte kurz warten.",
-  "message.colonyarcana.mailbox.no_colony": "Der Briefkasten steht nicht in einer Kolonie, auf die du Zugriff hast."
+  "message.colonyarcana.mailbox.no_colony": "Der Briefkasten steht nicht in einer Kolonie, auf die du Zugriff hast.",
+  "gui.colonyarcana.mailbox.input": "Einwurf",
+  "gui.colonyarcana.mailbox.output": "Lieferung",
+  "gui.colonyarcana.mailbox.amount": "Menge",
+  "gui.colonyarcana.mailbox.open_list": "Liste öffnen"
 }

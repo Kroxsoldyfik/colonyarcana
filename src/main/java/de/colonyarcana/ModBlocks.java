@@ -10,7 +10,8 @@ public final class ModBlocks
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ColonyArcana.MOD_ID);
 
     public static final DeferredBlock<MagicMailboxBlock> MAGIC_MAILBOX =
-      BLOCKS.registerBlock("magic_mailbox", MagicMailboxBlock::new, BlockBehaviour.Properties.of().strength(3.5F, 12.0F).sound(SoundType.STONE));
+      BLOCKS.registerBlock("magic_mailbox", MagicMailboxBlock::new,
+        BlockBehaviour.Properties.of().strength(3.5F, 12.0F).sound(SoundType.STONE).noOcclusion());
 
     private ModBlocks()
     {

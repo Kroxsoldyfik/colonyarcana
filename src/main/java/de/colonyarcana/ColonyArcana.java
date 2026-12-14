@@ -8,6 +8,7 @@ import de.colonyarcana.network.RequestDeliveryPayload;
 import de.colonyarcana.network.RequestInventoryPayload;
 import de.colonyarcana.network.RequestSnapshotPayload;
 import de.colonyarcana.network.ServerPayloadHandler;
+import de.colonyarcana.network.SetAmountPayload;
 import de.colonyarcana.network.SnapshotPayload;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +32,7 @@ public class ColonyArcana
     {
         ModBlocks.BLOCKS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModMenus.MENUS.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(this::registerPayloads);
         modBus.addListener(this::addToCreativeTab);
@@ -48,6 +50,7 @@ public class ColonyArcana
         registrar.playToServer(LocateItemPayload.TYPE, LocateItemPayload.STREAM_CODEC, ServerPayloadHandler::handleLocate);
         registrar.playToClient(LocationsPayload.TYPE, LocationsPayload.STREAM_CODEC, ClientPayloadHandler::handleLocations);
         registrar.playToServer(RequestDeliveryPayload.TYPE, RequestDeliveryPayload.STREAM_CODEC, ServerPayloadHandler::handleDelivery);
+        registrar.playToServer(SetAmountPayload.TYPE, SetAmountPayload.STREAM_CODEC, ServerPayloadHandler::handleSetAmount);
     }
 
     private void addToCreativeTab(final BuildCreativeModeTabContentsEvent event)

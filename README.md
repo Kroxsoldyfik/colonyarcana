@@ -15,7 +15,8 @@ Alle Gegenstände werden im Zauberturm (Enchanter) hergestellt, die Rezepte steh
 Diagnose, Schutz und Prioritäten stehen jetzt in der eigenen Mod Colony Overseer.
 
 - **Magischer Briefkasten** (Werkbank): 4 Endertruhen (Ecken) + 4 Shulkerkisten (Kanten) + Lagerhausliste (Mitte).
-  Eine Truhe, die in einer Kolonie stehen muss. Obere Reihe = **Einwurf**: Alles, was dort liegt, wird nach wenigen Sekunden
-  automatisch in die Lagerhäuser der Kolonie gelegt. Die zwei Reihen darunter = **Zwischenlager**, dort bleibt alles liegen.
-  Schleichen + Rechtsklick mit leerer Hand (oder Rechtsklick mit der Lagerhausliste) öffnet die Liste aller Lagerhaus-Gegenstände;
-  ein Klick auf einen Eintrag liefert einen Stapel in das Zwischenlager (Lieferung nach wenigen Sekunden, höchstens 18 offene Anforderungen).
+  Eine Kiste im Shulker-Enderkisten-Stil, die in einer Kolonie stehen muss. Links **Einwurf** (3x3): Was dort liegt, wird nach
+  wenigen Sekunden automatisch in die Lagerhäuser der Kolonie gelegt. Rechts **Lieferung** (3x3, nur entnehmen): Hier landen
+  angeforderte Gegenstände. Unten stellst du die **Menge** ein und öffnest mit **Liste öffnen** die Liste aller Lagerhaus-Gegenstände;
+  ein Klick auf einen Eintrag liefert die Menge in die Lieferung (nach wenigen Sekunden, höchstens 18 offene Anforderungen).
+  Die Liste öffnet auch Schleichen + Rechtsklick auf die Kiste oder ein Rechtsklick mit der Lagerhausliste.

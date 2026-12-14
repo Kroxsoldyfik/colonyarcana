@@ -15,9 +15,13 @@
   "message.colonyarcana.rally.no_guards": "There are no guards that can be called to you.",
   "message.colonyarcana.rally.success": "%s guards were called to you.",
   "block.colonyarcana.magic_mailbox": "Magic Mailbox",
-  "container.colonyarcana.magic_mailbox": "Mailbox (top row: drop-off, below: stock)",
-  "gui.colonyarcana.hint_mailbox": "Click an entry to have a stack delivered to the mailbox.",
-  "message.colonyarcana.mailbox.requested": "Requested: %s (delivery in a few seconds)",
+  "container.colonyarcana.magic_mailbox": "Magic Mailbox",
+  "gui.colonyarcana.hint_mailbox": "Click an entry to have %s items delivered.",
+  "message.colonyarcana.mailbox.requested": "Requested: %s x %s (delivery in a few seconds)",
   "message.colonyarcana.mailbox.busy": "Too many open requests, please wait a moment.",
-  "message.colonyarcana.mailbox.no_colony": "The mailbox is not in a colony you have access to."
+  "message.colonyarcana.mailbox.no_colony": "The mailbox is not in a colony you have access to.",
+  "gui.colonyarcana.mailbox.input": "Drop-off",
+  "gui.colonyarcana.mailbox.output": "Delivery",
+  "gui.colonyarcana.mailbox.amount": "Amount",
+  "gui.colonyarcana.mailbox.open_list": "Open list"
 }

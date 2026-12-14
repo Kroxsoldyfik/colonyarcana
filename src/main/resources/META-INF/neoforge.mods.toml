@@ -4,7 +4,7 @@ license = "GPL-3.0-only"
 
 [[mods]]
 modId = "colonyarcana"
-version = "0.4.0"
+version = "0.5.0"
 displayName = "Colony Arcana"
 description = '''
 Magische Zusaetze fuer MineColonies: magische Werkstoffliste, Lagerhausliste mit Regalmarkierung, Rolle der Versammlung

@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "colonyarcana:block/magic_mailbox"
-    }
+    "facing=north": {"model": "colonyarcana:block/magic_mailbox"},
+    "facing=east": {"model": "colonyarcana:block/magic_mailbox", "y": 90},
+    "facing=south": {"model": "colonyarcana:block/magic_mailbox", "y": 180},
+    "facing=west": {"model": "colonyarcana:block/magic_mailbox", "y": 270}
   }
 }

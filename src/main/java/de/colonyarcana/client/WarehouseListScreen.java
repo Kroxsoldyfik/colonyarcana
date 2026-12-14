@@ -24,15 +24,17 @@ public class WarehouseListScreen extends Screen
 
     private final List<InventoryPayload.Entry> all;
     private final Optional<BlockPos> mailbox;
+    private final int amount;
     private List<InventoryPayload.Entry> filtered;
     private EditBox search;
     private int scroll = 0;
 
-    public WarehouseListScreen(final List<InventoryPayload.Entry> entries, final Optional<BlockPos> mailbox)
+    public WarehouseListScreen(final List<InventoryPayload.Entry> entries, final Optional<BlockPos> mailbox, final int amount)
     {
         super(Component.translatable("item.colonyarcana.warehouse_list"));
         this.all = entries;
         this.mailbox = mailbox;
+        this.amount = amount;
         this.filtered = entries;
     }
 
@@ -69,7 +71,7 @@ public class WarehouseListScreen extends Screen
 
         final int left = width / 2 - LIST_WIDTH / 2;
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        graphics.drawCenteredString(font, Component.translatable(mailbox.isPresent() ? "gui.colonyarcana.hint_mailbox" : "gui.colonyarcana.hint"), width / 2, height - 14, 0xAAAAAA);
+        graphics.drawCenteredString(font, (mailbox.isPresent() ? Component.translatable("gui.colonyarcana.hint_mailbox", amount) : Component.translatable("gui.colonyarcana.hint")), width / 2, height - 14, 0xAAAAAA);
 
         final int rows = visibleRows();
         InventoryPayload.Entry hovered = null;

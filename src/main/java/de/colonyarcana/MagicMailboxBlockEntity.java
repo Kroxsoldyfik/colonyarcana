@@ -8,13 +8,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -23,14 +24,20 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Slots 0-8: Einwurf (wird nach kurzer Zeit ins Lagerhaus der Kolonie geschickt).
- * Slots 9-26: Zwischenlager (hier landen angeforderte Gegenstaende, nichts wird automatisch entfernt).
+ * Slots 9-17: Lieferung (hier landen angeforderte Gegenstaende, nichts wird automatisch entfernt).
  */
 public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
 {
-    public static final int SIZE = 27;
     public static final int INPUT_SLOTS = 9;
+    public static final int OUTPUT_SLOTS = 9;
+    public static final int SIZE = INPUT_SLOTS + OUTPUT_SLOTS;
+    public static final int MAX_AMOUNT = OUTPUT_SLOTS * 64;
     private static final int DELAY_TICKS = 100;
     private static final int MAX_PENDING = 18;
+
+    private record Pending(ItemStack template, int amount)
+    {
+    }
 
     private final SimpleContainer container = new SimpleContainer(SIZE)
     {
@@ -41,7 +48,8 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         }
     };
 
-    private final List<ItemStack> pending = new ArrayList<>();
+    private final List<Pending> pending = new ArrayList<>();
+    private int requestAmount = 64;
     private int timer = 0;
 
     public MagicMailboxBlockEntity(final BlockPos pos, final BlockState state)
@@ -55,8 +63,19 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         return container;
     }
 
+    public int getRequestAmount()
+    {
+        return requestAmount;
+    }
+
+    public void setRequestAmount(final int amount)
+    {
+        requestAmount = Mth.clamp(amount, 1, MAX_AMOUNT);
+        setChanged();
+    }
+
     /**
-     * Merkt eine Anforderung vor. Sie wird beim naechsten Takt (wenige Sekunden) aus dem Lagerhaus geliefert.
+     * Merkt eine Anforderung (mit der eingestellten Menge) vor. Sie wird beim naechsten Takt aus dem Lagerhaus geliefert.
      */
     public boolean queueRequest(final ItemStack stack)
     {
@@ -64,7 +83,7 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         {
             return false;
         }
-        pending.add(stack.copyWithCount(1));
+        pending.add(new Pending(stack.copyWithCount(1), requestAmount));
         return true;
     }
 
@@ -102,8 +121,7 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
             {
                 continue;
             }
-            final ItemStack rest = WarehouseTransfer.insert(colony, level, stack);
-            container.setItem(slot, rest);
+            container.setItem(slot, WarehouseTransfer.insert(colony, level, stack));
         }
     }
 
@@ -114,44 +132,55 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
             return;
         }
 
-        final List<ItemStack> requests = new ArrayList<>(pending);
+        final List<Pending> requests = new ArrayList<>(pending);
         pending.clear();
 
-        for (final ItemStack template : requests)
+        for (final Pending request : requests)
         {
-            final ItemStack taken = WarehouseTransfer.extract(colony, level, template, template.getMaxStackSize());
+            final ItemStack taken = WarehouseTransfer.extract(colony, level, request.template(), request.amount());
             if (taken.isEmpty())
             {
                 continue;
             }
 
-            ItemStack rest = taken;
-            for (int slot = INPUT_SLOTS; slot < SIZE && !rest.isEmpty(); slot++)
-            {
-                final ItemStack inSlot = container.getItem(slot);
-                if (inSlot.isEmpty())
-                {
-                    container.setItem(slot, rest);
-                    rest = ItemStack.EMPTY;
-                }
-                else if (ItemStack.isSameItemSameComponents(inSlot, rest))
-                {
-                    final int move = Math.min(rest.getCount(), inSlot.getMaxStackSize() - inSlot.getCount());
-                    if (move > 0)
-                    {
-                        inSlot.grow(move);
-                        rest.shrink(move);
-                        container.setChanged();
-                    }
-                }
-            }
-
+            final ItemStack rest = insertIntoOutput(taken);
             if (!rest.isEmpty())
             {
-                // Kein Platz mehr im Zwischenlager: Rest zurueck ins Lagerhaus
+                // Kein Platz mehr in der Lieferung: Rest zurueck ins Lagerhaus
                 WarehouseTransfer.insert(colony, level, rest);
             }
         }
+    }
+
+    private ItemStack insertIntoOutput(final ItemStack stack)
+    {
+        final ItemStack rest = stack.copy();
+
+        // zuerst vorhandene Stapel auffuellen
+        for (int slot = INPUT_SLOTS; slot < SIZE && !rest.isEmpty(); slot++)
+        {
+            final ItemStack inSlot = container.getItem(slot);
+            if (!inSlot.isEmpty() && ItemStack.isSameItemSameComponents(inSlot, rest))
+            {
+                final int move = Math.min(rest.getCount(), inSlot.getMaxStackSize() - inSlot.getCount());
+                if (move > 0)
+                {
+                    inSlot.grow(move);
+                    rest.shrink(move);
+                    container.setChanged();
+                }
+            }
+        }
+
+        // dann leere Plaetze belegen
+        for (int slot = INPUT_SLOTS; slot < SIZE && !rest.isEmpty(); slot++)
+        {
+            if (container.getItem(slot).isEmpty())
+            {
+                container.setItem(slot, rest.split(Math.min(rest.getCount(), rest.getMaxStackSize())));
+            }
+        }
+        return rest;
     }
 
     @Override
@@ -164,7 +193,27 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public AbstractContainerMenu createMenu(final int id, final Inventory inventory, final Player player)
     {
-        return ChestMenu.threeRows(id, inventory, container);
+        final ContainerData data = new ContainerData()
+        {
+            @Override
+            public int get(final int index)
+            {
+                return requestAmount;
+            }
+
+            @Override
+            public void set(final int index, final int value)
+            {
+                requestAmount = value;
+            }
+
+            @Override
+            public int getCount()
+            {
+                return 1;
+            }
+        };
+        return new MailboxMenu(id, inventory, container, getBlockPos(), data);
     }
 
     @Override
@@ -172,6 +221,7 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     {
         super.saveAdditional(tag, registries);
         tag.put("Items", container.createTag(registries));
+        tag.putInt("RequestAmount", requestAmount);
     }
 
     @Override
@@ -179,5 +229,9 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     {
         super.loadAdditional(tag, registries);
         container.fromTag(tag.getList("Items", 10), registries);
+        if (tag.contains("RequestAmount"))
+        {
+            requestAmount = Mth.clamp(tag.getInt("RequestAmount"), 1, MAX_AMOUNT);
+        }
     }
 }
