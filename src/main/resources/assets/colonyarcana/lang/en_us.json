@@ -23,5 +23,13 @@
   "gui.colonyarcana.mailbox.input": "Drop-off",
   "gui.colonyarcana.mailbox.output": "Delivery",
   "gui.colonyarcana.mailbox.amount": "Amount",
-  "gui.colonyarcana.mailbox.open_list": "Open list"
+  "gui.colonyarcana.mailbox.open_list": "Open list",
+  "gui.colonyarcana.add": "Add",
+  "gui.colonyarcana.remove": "Remove",
+  "gui.colonyarcana.selection": "Selection (%s)",
+  "gui.colonyarcana.selection_empty": "Nothing selected yet. Add with + below.",
+  "gui.colonyarcana.amount_hint": "Click an amount and type",
+  "gui.colonyarcana.request": "Request all",
+  "gui.colonyarcana.clear": "Clear",
+  "message.colonyarcana.mailbox.requested_many": "%s requests placed (delivery in a few seconds)"
 }

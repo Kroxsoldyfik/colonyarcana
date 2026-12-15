@@ -36,7 +36,10 @@ public class MagicMailboxBlock extends BaseEntityBlock
 {
     public static final MapCodec<MagicMailboxBlock> CODEC = simpleCodec(MagicMailboxBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 14, 15);
+    private static final VoxelShape SHAPE_NORTH = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
+    private static final VoxelShape SHAPE_EAST = Block.box(8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape SHAPE_SOUTH = Block.box(0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape SHAPE_WEST = Block.box(0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
 
     public MagicMailboxBlock(final BlockBehaviour.Properties properties)
     {
@@ -59,13 +62,20 @@ public class MagicMailboxBlock extends BaseEntityBlock
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context)
     {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        // Der Kasten sitzt in der Haelfte, die vom Spieler abgewandt ist, die Vorderseite zeigt zum Spieler
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
     @Override
     protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)
     {
-        return SHAPE;
+        return switch (state.getValue(FACING))
+        {
+            case EAST -> SHAPE_EAST;
+            case SOUTH -> SHAPE_SOUTH;
+            case WEST -> SHAPE_WEST;
+            default -> SHAPE_NORTH;
+        };
     }
 
     @Override

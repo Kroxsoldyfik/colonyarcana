@@ -54,7 +54,17 @@ public final class ClientPayloadHandler
 
     public static void handleInventory(final InventoryPayload payload, final IPayloadContext ctx)
     {
-        ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new WarehouseListScreen(payload.entries(), payload.mailbox(), payload.amount())));
+        ctx.enqueueWork(() ->
+        {
+            if (payload.mailbox().isPresent())
+            {
+                Minecraft.getInstance().setScreen(new MailboxRequestScreen(payload.entries(), payload.mailbox().get(), payload.amount(), payload.favorites()));
+            }
+            else
+            {
+                Minecraft.getInstance().setScreen(new WarehouseListScreen(payload.entries()));
+            }
+        });
     }
 
     public static void handleLocations(final LocationsPayload payload, final IPayloadContext ctx)

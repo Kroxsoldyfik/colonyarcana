@@ -2,19 +2,16 @@ package de.colonyarcana.client;
 
 import de.colonyarcana.network.InventoryPayload;
 import de.colonyarcana.network.LocateItemPayload;
-import de.colonyarcana.network.RequestDeliveryPayload;
-import java.util.Optional;
-import net.minecraft.core.BlockPos;
-import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Durchsuchbare Liste aller Gegenstaende in den Lagerhaeusern.
+ * Durchsuchbare Liste aller Gegenstaende in den Lagerhaeusern. Ein Klick markiert die Regale, in denen der Gegenstand liegt.
  */
 public class WarehouseListScreen extends Screen
 {
@@ -23,18 +20,14 @@ public class WarehouseListScreen extends Screen
     private static final int LIST_WIDTH = 260;
 
     private final List<InventoryPayload.Entry> all;
-    private final Optional<BlockPos> mailbox;
-    private final int amount;
     private List<InventoryPayload.Entry> filtered;
     private EditBox search;
     private int scroll = 0;
 
-    public WarehouseListScreen(final List<InventoryPayload.Entry> entries, final Optional<BlockPos> mailbox, final int amount)
+    public WarehouseListScreen(final List<InventoryPayload.Entry> entries)
     {
         super(Component.translatable("item.colonyarcana.warehouse_list"));
         this.all = entries;
-        this.mailbox = mailbox;
-        this.amount = amount;
         this.filtered = entries;
     }
 
@@ -71,7 +64,7 @@ public class WarehouseListScreen extends Screen
 
         final int left = width / 2 - LIST_WIDTH / 2;
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        graphics.drawCenteredString(font, (mailbox.isPresent() ? Component.translatable("gui.colonyarcana.hint_mailbox", amount) : Component.translatable("gui.colonyarcana.hint")), width / 2, height - 14, 0xAAAAAA);
+        graphics.drawCenteredString(font, Component.translatable("gui.colonyarcana.hint"), width / 2, height - 14, 0xAAAAAA);
 
         final int rows = visibleRows();
         InventoryPayload.Entry hovered = null;
@@ -132,15 +125,7 @@ public class WarehouseListScreen extends Screen
             final int index = scroll + row;
             if (row < visibleRows() && index < filtered.size())
             {
-                final InventoryPayload.Entry entry = filtered.get(index);
-                if (mailbox.isPresent())
-                {
-                    PacketDistributor.sendToServer(new RequestDeliveryPayload(mailbox.get(), entry.stack()));
-                }
-                else
-                {
-                    PacketDistributor.sendToServer(new LocateItemPayload(entry.stack()));
-                }
+                PacketDistributor.sendToServer(new LocateItemPayload(filtered.get(index).stack()));
                 onClose();
                 return true;
             }

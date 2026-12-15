@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -35,9 +37,17 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     public static final int SIZE = INPUT_SLOTS + OUTPUT_SLOTS;
     public static final int MAX_AMOUNT = OUTPUT_SLOTS * 64;
     private static final int DELAY_TICKS = 100;
-    private static final int MAX_PENDING = 18;
+    private static final int MAX_PENDING = 54;
+    public static final int MAX_FAVORITES = 54;
 
     private record Pending(ItemStack template, int amount)
+    {
+    }
+
+    /**
+     * Ein gemerkter Eintrag der Auswahlliste (Gegenstand und gewuenschte Menge).
+     */
+    public record Favorite(ItemStack stack, int amount)
     {
     }
 
@@ -51,6 +61,7 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     };
 
     private final List<Pending> pending = new ArrayList<>();
+    private final List<Favorite> favorites = new ArrayList<>();
     private int requestAmount = 64;
     private int timer = 0;
 
@@ -76,16 +87,38 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         setChanged();
     }
 
+    public List<Favorite> getFavorites()
+    {
+        return favorites;
+    }
+
+    public void setFavorites(final List<Favorite> list)
+    {
+        favorites.clear();
+        for (final Favorite favorite : list)
+        {
+            if (favorites.size() >= MAX_FAVORITES)
+            {
+                break;
+            }
+            if (!favorite.stack().isEmpty())
+            {
+                favorites.add(new Favorite(favorite.stack().copyWithCount(1), Mth.clamp(favorite.amount(), 1, MAX_AMOUNT)));
+            }
+        }
+        setChanged();
+    }
+
     /**
-     * Merkt eine Anforderung (mit der eingestellten Menge) vor. Sie wird beim naechsten Takt aus dem Lagerhaus geliefert.
+     * Merkt eine Anforderung vor. Sie wird beim naechsten Takt aus dem Lagerhaus geliefert.
      */
-    public boolean queueRequest(final ItemStack stack)
+    public boolean queueRequest(final ItemStack stack, final int amount)
     {
         if (stack.isEmpty() || pending.size() >= MAX_PENDING)
         {
             return false;
         }
-        pending.add(new Pending(stack.copyWithCount(1), requestAmount));
+        pending.add(new Pending(stack.copyWithCount(1), Mth.clamp(amount, 1, MAX_AMOUNT)));
         return true;
     }
 
@@ -231,6 +264,16 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         ContainerHelper.saveAllItems(slots, items, registries);
         tag.put("Slots", slots);
         tag.putInt("RequestAmount", requestAmount);
+
+        final ListTag favoriteList = new ListTag();
+        for (final Favorite favorite : favorites)
+        {
+            final CompoundTag entry = new CompoundTag();
+            entry.put("Item", favorite.stack().save(registries));
+            entry.putInt("Amount", favorite.amount());
+            favoriteList.add(entry);
+        }
+        tag.put("Favorites", favoriteList);
     }
 
     @Override
@@ -246,6 +289,18 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         if (tag.contains("RequestAmount"))
         {
             requestAmount = Mth.clamp(tag.getInt("RequestAmount"), 1, MAX_AMOUNT);
+        }
+
+        favorites.clear();
+        final ListTag favoriteList = tag.getList("Favorites", Tag.TAG_COMPOUND);
+        for (int i = 0; i < favoriteList.size(); i++)
+        {
+            final CompoundTag entry = favoriteList.getCompound(i);
+            final ItemStack stack = ItemStack.parse(registries, entry.getCompound("Item")).orElse(ItemStack.EMPTY);
+            if (!stack.isEmpty())
+            {
+                favorites.add(new Favorite(stack, Mth.clamp(entry.getInt("Amount"), 1, MAX_AMOUNT)));
+            }
         }
     }
 }

@@ -4,7 +4,7 @@ import de.colonyarcana.client.ClientPayloadHandler;
 import de.colonyarcana.network.InventoryPayload;
 import de.colonyarcana.network.LocateItemPayload;
 import de.colonyarcana.network.LocationsPayload;
-import de.colonyarcana.network.RequestDeliveryPayload;
+import de.colonyarcana.network.MailboxSubmitPayload;
 import de.colonyarcana.network.RequestInventoryPayload;
 import de.colonyarcana.network.RequestSnapshotPayload;
 import de.colonyarcana.network.ServerPayloadHandler;
@@ -49,7 +49,7 @@ public class ColonyArcana
         registrar.playToClient(InventoryPayload.TYPE, InventoryPayload.STREAM_CODEC, ClientPayloadHandler::handleInventory);
         registrar.playToServer(LocateItemPayload.TYPE, LocateItemPayload.STREAM_CODEC, ServerPayloadHandler::handleLocate);
         registrar.playToClient(LocationsPayload.TYPE, LocationsPayload.STREAM_CODEC, ClientPayloadHandler::handleLocations);
-        registrar.playToServer(RequestDeliveryPayload.TYPE, RequestDeliveryPayload.STREAM_CODEC, ServerPayloadHandler::handleDelivery);
+        registrar.playToServer(MailboxSubmitPayload.TYPE, MailboxSubmitPayload.STREAM_CODEC, ServerPayloadHandler::handleSubmit);
         registrar.playToServer(SetAmountPayload.TYPE, SetAmountPayload.STREAM_CODEC, ServerPayloadHandler::handleSetAmount);
     }
 

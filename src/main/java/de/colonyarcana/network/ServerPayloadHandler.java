@@ -22,6 +22,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -110,7 +111,8 @@ public final class ServerPayloadHandler
     }
 
     /**
-     * Schickt dem Spieler die Liste aller Gegenstaende der Lagerhaeuser. Mit Briefkasten wird die Kolonie am Briefkasten verwendet.
+     * Schickt dem Spieler die Liste aller Gegenstaende der Lagerhaeuser. Mit Briefkasten wird die Kolonie am Briefkasten verwendet
+     * und die gespeicherte Auswahl des Briefkastens mitgeschickt.
      */
     public static void sendInventory(final ServerPlayer player, final Optional<BlockPos> mailbox)
     {
@@ -139,8 +141,18 @@ public final class ServerPayloadHandler
             final List<InventoryPayload.Entry> limited =
               entries.size() > InventoryPayload.MAX_ENTRIES ? new ArrayList<>(entries.subList(0, InventoryPayload.MAX_ENTRIES)) : entries;
 
-            final int amount = mailbox.isPresent() && level.getBlockEntity(mailbox.get()) instanceof MagicMailboxBlockEntity box ? box.getRequestAmount() : 0;
-            PacketDistributor.sendToPlayer(player, new InventoryPayload(limited, mailbox, amount));
+            int defaultAmount = 0;
+            final List<InventoryPayload.Entry> favorites = new ArrayList<>();
+            if (mailbox.isPresent() && level.getBlockEntity(mailbox.get()) instanceof MagicMailboxBlockEntity box)
+            {
+                defaultAmount = box.getRequestAmount();
+                for (final MagicMailboxBlockEntity.Favorite favorite : box.getFavorites())
+                {
+                    favorites.add(new InventoryPayload.Entry(favorite.stack().copyWithCount(1), favorite.amount()));
+                }
+            }
+
+            PacketDistributor.sendToPlayer(player, new InventoryPayload(limited, mailbox, defaultAmount, favorites));
         }
         catch (final Exception e)
         {
@@ -202,9 +214,9 @@ public final class ServerPayloadHandler
     }
 
     /**
-     * Briefkasten: einen Stapel eines Gegenstands aus dem Lagerhaus anfordern.
+     * Briefkasten: Auswahlliste speichern und, wenn gewuenscht, alle Eintraege aus dem Lagerhaus anfordern.
      */
-    public static void handleDelivery(final RequestDeliveryPayload payload, final IPayloadContext ctx)
+    public static void handleSubmit(final MailboxSubmitPayload payload, final IPayloadContext ctx)
     {
         ctx.enqueueWork(() ->
         {
@@ -220,6 +232,27 @@ public final class ServerPayloadHandler
             }
 
             final Level level = player.level();
+            if (!(level.getBlockEntity(pos) instanceof MagicMailboxBlockEntity mailbox))
+            {
+                return;
+            }
+
+            final List<MagicMailboxBlockEntity.Favorite> favorites = new ArrayList<>();
+            for (final InventoryPayload.Entry entry : payload.items())
+            {
+                if (!entry.stack().isEmpty())
+                {
+                    favorites.add(new MagicMailboxBlockEntity.Favorite(entry.stack().copyWithCount(1),
+                      Mth.clamp(entry.count(), 1, MagicMailboxBlockEntity.MAX_AMOUNT)));
+                }
+            }
+            mailbox.setFavorites(favorites);
+
+            if (!payload.request())
+            {
+                return;
+            }
+
             final IColony colony = IColonyManager.getInstance().getColonyByPosFromWorld(level, pos);
             if (colony == null || !colony.getPermissions().hasPermission(player, Action.ACCESS_HUTS))
             {
@@ -227,19 +260,21 @@ public final class ServerPayloadHandler
                 return;
             }
 
-            if (level.getBlockEntity(pos) instanceof MagicMailboxBlockEntity mailbox && mailbox.queueRequest(payload.stack()))
+            int queued = 0;
+            for (final MagicMailboxBlockEntity.Favorite favorite : favorites)
             {
-                player.displayClientMessage(Component.translatable("message.colonyarcana.mailbox.requested", mailbox.getRequestAmount(), payload.stack().getHoverName()), true);
+                if (mailbox.queueRequest(favorite.stack(), favorite.amount()))
+                {
+                    queued++;
+                }
             }
-            else
-            {
-                player.displayClientMessage(Component.translatable("message.colonyarcana.mailbox.busy"), true);
-            }
+
+            player.displayClientMessage(Component.translatable(queued > 0 ? "message.colonyarcana.mailbox.requested_many" : "message.colonyarcana.mailbox.busy", queued), true);
         });
     }
 
     /**
-     * Briefkasten: gewuenschte Liefermenge setzen.
+     * Briefkasten: Standardmenge fuer neue Eintraege setzen.
      */
     public static void handleSetAmount(final SetAmountPayload payload, final IPayloadContext ctx)
     {
