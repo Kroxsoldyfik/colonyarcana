@@ -19,7 +19,8 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Anforderungsliste des Briefkastens. Oben die Auswahl (Gegenstand / Menge / Entfernen), darunter Suche und Lagerbestand
- * (Gegenstand / Bestand / Menge / Hinzufuegen). Die Auswahl bleibt im Briefkasten gespeichert.
+ * (Gegenstand / Bestand / Menge / Hinzufuegen). Die Summe aller Mengen darf nie mehr sein als noch in die Lieferung passt.
+ * Es wird nichts unscharf gezeichnet.
  */
 public class MailboxRequestScreen extends Screen
 {
@@ -35,6 +36,7 @@ public class MailboxRequestScreen extends Screen
     private static final int TOP_Y = 34;
     private static final int BOTTOM_BAR = 34;
     private static final int MAX_AMOUNT = MagicMailboxBlockEntity.MAX_AMOUNT;
+    private static final int DEFAULT_AMOUNT = 64;
 
     private static final class Row
     {
@@ -63,6 +65,7 @@ public class MailboxRequestScreen extends Screen
     }
 
     private final BlockPos mailbox;
+    private final int capacity;
     private final List<Row> all = new ArrayList<>();
     private final List<Sel> selected = new ArrayList<>();
     private List<Row> filtered = new ArrayList<>();
@@ -73,6 +76,8 @@ public class MailboxRequestScreen extends Screen
     private int focusSel = -1;
     private int focusRow = -1;
     private boolean sent = false;
+    private Component status = null;
+    private long statusUntil = 0;
 
     // vom letzten layout() berechnete Werte
     private int left;
@@ -81,16 +86,16 @@ public class MailboxRequestScreen extends Screen
     private int listY;
     private int bottomRows;
 
-    public MailboxRequestScreen(final List<InventoryPayload.Entry> entries, final BlockPos mailbox, final int defaultAmount,
+    public MailboxRequestScreen(final List<InventoryPayload.Entry> entries, final BlockPos mailbox, final int capacity,
                                 final List<InventoryPayload.Entry> favorites)
     {
         super(Component.translatable("container.colonyarcana.magic_mailbox"));
         this.mailbox = mailbox;
+        this.capacity = Math.max(0, capacity);
 
-        final String defaultText = String.valueOf(Math.max(1, defaultAmount));
         for (final InventoryPayload.Entry entry : entries)
         {
-            all.add(new Row(entry, defaultText));
+            all.add(new Row(entry, String.valueOf(DEFAULT_AMOUNT)));
         }
         filtered = new ArrayList<>(all);
 
@@ -170,13 +175,13 @@ public class MailboxRequestScreen extends Screen
         focusRow = -1;
     }
 
-    // ------------------------------------------------------------------ actions
+    // ------------------------------------------------------------------ amounts and limits
 
-    private static int parseAmount(final String text)
+    private static int parseRaw(final String text)
     {
         try
         {
-            return Mth.clamp(Integer.parseInt(text.trim()), 1, MAX_AMOUNT);
+            return Integer.parseInt(text.trim());
         }
         catch (final NumberFormatException e)
         {
@@ -184,14 +189,100 @@ public class MailboxRequestScreen extends Screen
         }
     }
 
+    private static int parseAmount(final String text)
+    {
+        return Mth.clamp(parseRaw(text), 1, MAX_AMOUNT);
+    }
+
+    private int usedTotal()
+    {
+        int total = 0;
+        for (final Sel sel : selected)
+        {
+            total += parseAmount(sel.amountText);
+        }
+        return total;
+    }
+
+    /**
+     * Summe aller anderen Auswahl-Eintraege (ohne den mit diesem Index).
+     */
+    private int totalExceptIndex(final int index)
+    {
+        int total = 0;
+        for (int i = 0; i < selected.size(); i++)
+        {
+            if (i != index)
+            {
+                total += parseAmount(selected.get(i).amountText);
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Summe aller Auswahl-Eintraege, die nicht zu diesem Gegenstand gehoeren.
+     */
+    private int totalExceptItem(final ItemStack stack)
+    {
+        int total = 0;
+        for (final Sel sel : selected)
+        {
+            if (!ItemStack.isSameItemSameComponents(sel.stack, stack))
+            {
+                total += parseAmount(sel.amountText);
+            }
+        }
+        return total;
+    }
+
+    private void flash(final Component message)
+    {
+        status = message;
+        statusUntil = System.currentTimeMillis() + 2500;
+    }
+
+    /**
+     * Haelt den gerade bearbeiteten Wert im erlaubten Rahmen: Die Summe aller Mengen darf nie mehr sein als in die Lieferung passt.
+     */
+    private void enforceLimit()
+    {
+        final String text = currentText();
+        if (text == null || text.isEmpty())
+        {
+            return;
+        }
+
+        final int others = focusSel >= 0 ? totalExceptIndex(focusSel) : totalExceptItem(filtered.get(focusRow).entry.stack());
+        final int limit = Math.max(1, capacity - others);
+        if (parseRaw(text) > limit)
+        {
+            setCurrentText(String.valueOf(limit));
+            flash(Component.translatable("gui.colonyarcana.limited", limit));
+        }
+    }
+
     private void addToSelection(final Row row)
     {
-        final String amount = String.valueOf(parseAmount(row.amountText));
+        final int limit = capacity - totalExceptItem(row.entry.stack());
+        if (limit <= 0)
+        {
+            flash(Component.translatable("gui.colonyarcana.full"));
+            return;
+        }
+
+        final int wanted = parseAmount(row.amountText);
+        final int amount = Math.min(wanted, limit);
+        if (amount < wanted)
+        {
+            flash(Component.translatable("gui.colonyarcana.limited", amount));
+        }
+
         for (final Sel sel : selected)
         {
             if (ItemStack.isSameItemSameComponents(sel.stack, row.entry.stack()))
             {
-                sel.amountText = amount;
+                sel.amountText = String.valueOf(amount);
                 sel.stock = row.entry.count();
                 return;
             }
@@ -200,7 +291,7 @@ public class MailboxRequestScreen extends Screen
         {
             return;
         }
-        selected.add(new Sel(row.entry.stack(), amount, row.entry.count()));
+        selected.add(new Sel(row.entry.stack(), String.valueOf(amount), row.entry.count()));
         topScroll = Integer.MAX_VALUE; // wird in layout() auf das Ende begrenzt
     }
 
@@ -212,6 +303,8 @@ public class MailboxRequestScreen extends Screen
             focusSel = -1;
         }
     }
+
+    // ------------------------------------------------------------------ sending
 
     private void sendSelection(final boolean request)
     {
@@ -227,6 +320,11 @@ public class MailboxRequestScreen extends Screen
     private void submit(final boolean request)
     {
         sendSelection(request);
+        if (request)
+        {
+            // Nach der Anforderung wird die Auswahl geleert (der Server leert seine gespeicherte Auswahl ebenfalls)
+            selected.clear();
+        }
         onClose();
     }
 
@@ -242,6 +340,15 @@ public class MailboxRequestScreen extends Screen
 
     // ------------------------------------------------------------------ rendering
 
+    /**
+     * Kein Unschaerfe-Effekt, nur leicht abdunkeln.
+     */
+    @Override
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
+    {
+        graphics.fill(0, 0, width, height, 0x99000000);
+    }
+
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
     {
@@ -250,7 +357,15 @@ public class MailboxRequestScreen extends Screen
 
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         graphics.drawString(font, Component.translatable("gui.colonyarcana.selection", selected.size()), left, TOP_Y - 12, 0xFFFFFF);
-        graphics.drawString(font, Component.translatable("gui.colonyarcana.amount_hint"), left + 120, TOP_Y - 12, 0x909090);
+
+        final int used = usedTotal();
+        final Component capacityText = Component.translatable("gui.colonyarcana.capacity", used, capacity);
+        graphics.drawString(font, capacityText, left + LIST_W - font.width(capacityText), TOP_Y - 12, used >= capacity ? 0xFF7777 : 0xFFFFAA);
+
+        if (status != null && System.currentTimeMillis() < statusUntil)
+        {
+            graphics.drawString(font, status, left + 90, TOP_Y - 12, 0xFFAA55);
+        }
 
         Component tooltip = null;
         ItemStack hoveredStack = null;
@@ -387,14 +502,24 @@ public class MailboxRequestScreen extends Screen
         return currentText() != null;
     }
 
+    private void finishEditing()
+    {
+        final String text = currentText();
+        if (text != null && (text.isEmpty() || parseRaw(text) < 1))
+        {
+            setCurrentText("1");
+        }
+        focusSel = -1;
+        focusRow = -1;
+    }
+
     @Override
     public boolean mouseClicked(final double mouseX, final double mouseY, final int button)
     {
         if (super.mouseClicked(mouseX, mouseY, button))
         {
             // Suchfeld oder Knopf unten wurde angeklickt
-            focusSel = -1;
-            focusRow = -1;
+            finishEditing();
             return true;
         }
 
@@ -410,14 +535,15 @@ public class MailboxRequestScreen extends Screen
                 }
                 if (inRect(mouseX, mouseY, left + COL_BUTTON, y + 1, BUTTON_W, ROW_H - 2))
                 {
+                    finishEditing();
                     removeFromSelection(index);
                     return true;
                 }
                 if (inRect(mouseX, mouseY, left + COL_AMOUNT, y + 1, AMOUNT_W, ROW_H - 2))
                 {
+                    finishEditing();
                     setFocused(null);
                     focusSel = index;
-                    focusRow = -1;
                     return true;
                 }
             }
@@ -432,21 +558,21 @@ public class MailboxRequestScreen extends Screen
                 }
                 if (inRect(mouseX, mouseY, left + COL_BUTTON, y + 1, BUTTON_W, ROW_H - 2))
                 {
+                    finishEditing();
                     addToSelection(filtered.get(index));
                     return true;
                 }
                 if (inRect(mouseX, mouseY, left + COL_AMOUNT, y + 1, AMOUNT_W, ROW_H - 2))
                 {
+                    finishEditing();
                     setFocused(null);
                     focusRow = index;
-                    focusSel = -1;
                     return true;
                 }
             }
         }
 
-        focusSel = -1;
-        focusRow = -1;
+        finishEditing();
         setFocused(null);
         return false;
     }
@@ -460,6 +586,7 @@ public class MailboxRequestScreen extends Screen
             if (Character.isDigit(codePoint) && text.length() < 3)
             {
                 setCurrentText(text + codePoint);
+                enforceLimit();
             }
             return true;
         }
@@ -481,13 +608,7 @@ public class MailboxRequestScreen extends Screen
             }
             else if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_TAB || keyCode == GLFW.GLFW_KEY_ESCAPE)
             {
-                final String text = currentText();
-                if (text.isEmpty())
-                {
-                    setCurrentText("1");
-                }
-                focusSel = -1;
-                focusRow = -1;
+                finishEditing();
             }
             return true;
         }

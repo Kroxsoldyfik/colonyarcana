@@ -7,8 +7,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,26 +19,24 @@ public class MailboxMenu extends AbstractContainerMenu
 
     private final Container container;
     private final BlockPos pos;
-    private final ContainerData data;
 
     /**
      * Client-Seite.
      */
     public MailboxMenu(final int id, final Inventory inventory, final RegistryFriendlyByteBuf buf)
     {
-        this(id, inventory, new SimpleContainer(CONTAINER_SLOTS), buf.readBlockPos(), new SimpleContainerData(1));
+        this(id, inventory, new SimpleContainer(CONTAINER_SLOTS), buf.readBlockPos());
     }
 
     /**
      * Server-Seite.
      */
-    public MailboxMenu(final int id, final Inventory inventory, final Container container, final BlockPos pos, final ContainerData data)
+    public MailboxMenu(final int id, final Inventory inventory, final Container container, final BlockPos pos)
     {
         super(ModMenus.MAILBOX.get(), id);
         checkContainerSize(container, CONTAINER_SLOTS);
         this.container = container;
         this.pos = pos;
-        this.data = data;
         container.startOpen(inventory.player);
 
         for (int row = 0; row < 3; row++)
@@ -68,18 +64,11 @@ public class MailboxMenu extends AbstractContainerMenu
         {
             addSlot(new Slot(inventory, col, 8 + col * 18, 182));
         }
-
-        addDataSlots(data);
     }
 
     public BlockPos getPos()
     {
         return pos;
-    }
-
-    public int getAmount()
-    {
-        return data.get(0);
     }
 
     @Override

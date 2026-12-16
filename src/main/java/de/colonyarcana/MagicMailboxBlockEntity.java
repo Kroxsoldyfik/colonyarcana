@@ -19,7 +19,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -35,10 +34,13 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     public static final int INPUT_SLOTS = 9;
     public static final int OUTPUT_SLOTS = 9;
     public static final int SIZE = INPUT_SLOTS + OUTPUT_SLOTS;
+    /**
+     * Hoechstmenge, die insgesamt in der Lieferung liegen und angefordert sein darf.
+     */
     public static final int MAX_AMOUNT = OUTPUT_SLOTS * 64;
+    public static final int MAX_FAVORITES = 54;
     private static final int DELAY_TICKS = 100;
     private static final int MAX_PENDING = 54;
-    public static final int MAX_FAVORITES = 54;
 
     private record Pending(ItemStack template, int amount)
     {
@@ -62,7 +64,6 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
 
     private final List<Pending> pending = new ArrayList<>();
     private final List<Favorite> favorites = new ArrayList<>();
-    private int requestAmount = 64;
     private int timer = 0;
 
     public MagicMailboxBlockEntity(final BlockPos pos, final BlockState state)
@@ -74,17 +75,6 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     public Container getContainer()
     {
         return container;
-    }
-
-    public int getRequestAmount()
-    {
-        return requestAmount;
-    }
-
-    public void setRequestAmount(final int amount)
-    {
-        requestAmount = Mth.clamp(amount, 1, MAX_AMOUNT);
-        setChanged();
     }
 
     public List<Favorite> getFavorites()
@@ -110,11 +100,42 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     }
 
     /**
+     * Anzahl aller Gegenstaende, die gerade in der Lieferung liegen.
+     */
+    public int getOutputItemCount()
+    {
+        int count = 0;
+        for (int slot = INPUT_SLOTS; slot < SIZE; slot++)
+        {
+            count += container.getItem(slot).getCount();
+        }
+        return count;
+    }
+
+    private int getPendingTotal()
+    {
+        int total = 0;
+        for (final Pending request : pending)
+        {
+            total += request.amount();
+        }
+        return total;
+    }
+
+    /**
+     * Wie viele Gegenstaende noch angefordert werden duerfen: Hoechstmenge minus Inhalt der Lieferung minus bereits offene Anforderungen.
+     */
+    public int getFreeCapacity()
+    {
+        return Math.max(0, MAX_AMOUNT - getOutputItemCount() - getPendingTotal());
+    }
+
+    /**
      * Merkt eine Anforderung vor. Sie wird beim naechsten Takt aus dem Lagerhaus geliefert.
      */
     public boolean queueRequest(final ItemStack stack, final int amount)
     {
-        if (stack.isEmpty() || pending.size() >= MAX_PENDING)
+        if (stack.isEmpty() || amount <= 0 || pending.size() >= MAX_PENDING)
         {
             return false;
         }
@@ -160,6 +181,27 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
+    /**
+     * Wie viele Stueck dieses Gegenstands noch in die Lieferung passen.
+     */
+    private int freeSpaceFor(final ItemStack template)
+    {
+        int space = 0;
+        for (int slot = INPUT_SLOTS; slot < SIZE; slot++)
+        {
+            final ItemStack inSlot = container.getItem(slot);
+            if (inSlot.isEmpty())
+            {
+                space += template.getMaxStackSize();
+            }
+            else if (ItemStack.isSameItemSameComponents(inSlot, template))
+            {
+                space += Math.max(0, inSlot.getMaxStackSize() - inSlot.getCount());
+            }
+        }
+        return space;
+    }
+
     private void deliverRequests(final IColony colony, final Level level)
     {
         if (pending.isEmpty())
@@ -172,7 +214,14 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
 
         for (final Pending request : requests)
         {
-            final ItemStack taken = WarehouseTransfer.extract(colony, level, request.template(), request.amount());
+            // Es wird nur geliefert, was noch in die Lieferung passt. Der Rest wird verworfen und nicht spaeter nachgeliefert.
+            final int amount = Math.min(request.amount(), freeSpaceFor(request.template()));
+            if (amount <= 0)
+            {
+                continue;
+            }
+
+            final ItemStack taken = WarehouseTransfer.extract(colony, level, request.template(), amount);
             if (taken.isEmpty())
             {
                 continue;
@@ -181,7 +230,6 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
             final ItemStack rest = insertIntoOutput(taken);
             if (!rest.isEmpty())
             {
-                // Kein Platz mehr in der Lieferung: Rest zurueck ins Lagerhaus
                 WarehouseTransfer.insert(colony, level, rest);
             }
         }
@@ -228,33 +276,14 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public AbstractContainerMenu createMenu(final int id, final Inventory inventory, final Player player)
     {
-        final ContainerData data = new ContainerData()
-        {
-            @Override
-            public int get(final int index)
-            {
-                return requestAmount;
-            }
-
-            @Override
-            public void set(final int index, final int value)
-            {
-                requestAmount = value;
-            }
-
-            @Override
-            public int getCount()
-            {
-                return 1;
-            }
-        };
-        return new MailboxMenu(id, inventory, container, getBlockPos(), data);
+        return new MailboxMenu(id, inventory, container, getBlockPos());
     }
 
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         super.saveAdditional(tag, registries);
+
         final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         for (int slot = 0; slot < SIZE; slot++)
         {
@@ -263,7 +292,6 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
         final CompoundTag slots = new CompoundTag();
         ContainerHelper.saveAllItems(slots, items, registries);
         tag.put("Slots", slots);
-        tag.putInt("RequestAmount", requestAmount);
 
         final ListTag favoriteList = new ListTag();
         for (final Favorite favorite : favorites)
@@ -280,15 +308,12 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(final CompoundTag tag, final HolderLookup.Provider registries)
     {
         super.loadAdditional(tag, registries);
+
         final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag.getCompound("Slots"), items, registries);
         for (int slot = 0; slot < SIZE; slot++)
         {
             container.setItem(slot, items.get(slot));
-        }
-        if (tag.contains("RequestAmount"))
-        {
-            requestAmount = Mth.clamp(tag.getInt("RequestAmount"), 1, MAX_AMOUNT);
         }
 
         favorites.clear();

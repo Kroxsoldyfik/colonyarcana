@@ -8,7 +8,6 @@ import de.colonyarcana.network.MailboxSubmitPayload;
 import de.colonyarcana.network.RequestInventoryPayload;
 import de.colonyarcana.network.RequestSnapshotPayload;
 import de.colonyarcana.network.ServerPayloadHandler;
-import de.colonyarcana.network.SetAmountPayload;
 import de.colonyarcana.network.SnapshotPayload;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
@@ -50,7 +49,6 @@ public class ColonyArcana
         registrar.playToServer(LocateItemPayload.TYPE, LocateItemPayload.STREAM_CODEC, ServerPayloadHandler::handleLocate);
         registrar.playToClient(LocationsPayload.TYPE, LocationsPayload.STREAM_CODEC, ClientPayloadHandler::handleLocations);
         registrar.playToServer(MailboxSubmitPayload.TYPE, MailboxSubmitPayload.STREAM_CODEC, ServerPayloadHandler::handleSubmit);
-        registrar.playToServer(SetAmountPayload.TYPE, SetAmountPayload.STREAM_CODEC, ServerPayloadHandler::handleSetAmount);
     }
 
     private void addToCreativeTab(final BuildCreativeModeTabContentsEvent event)

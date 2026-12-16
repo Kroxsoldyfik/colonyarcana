@@ -20,5 +20,8 @@ Diagnose, Schutz und Prioritäten stehen jetzt in der eigenen Mod Colony Oversee
   gelegt. Rechts **Lieferung** (3x3, nur entnehmen): Hier landen angeforderte Gegenstände.
   **Liste öffnen** (oder Schleichen + Rechtsklick, oder Rechtsklick mit der Lagerhausliste) öffnet die Anforderungsliste:
   oben die Auswahl (Gegenstand / Menge / Entfernen, die Menge lässt sich ändern), darunter Suche und Lagerbestand
-  (Gegenstand / Bestand / Menge / Hinzufügen). **Alles anfordern** liefert die ganze Auswahl nach wenigen Sekunden in die Lieferung.
-  Die Auswahl bleibt im Briefkasten gespeichert.
+  (Gegenstand / Bestand / Menge / Hinzufügen). Die Summe aller Mengen darf nie mehr sein als noch in die Lieferung passt
+  (höchstens 576 minus Inhalt der Lieferung minus offene Anforderungen); wird mehr eingegeben, springt die Menge automatisch zurück.
+  **Alles anfordern** liefert die Auswahl nach wenigen Sekunden in die Lieferung (es wird nur geliefert, was noch hineinpasst, der Rest
+  verfällt) und leert die Auswahl. Schließt du die Liste ohne anzufordern, bleibt die Auswahl im Briefkasten gespeichert.
+  Alle Oberflächen werden ohne Unschärfe-Effekt dargestellt.

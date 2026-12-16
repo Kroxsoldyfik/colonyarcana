@@ -31,5 +31,8 @@
   "gui.colonyarcana.amount_hint": "Menge anklicken und tippen",
   "gui.colonyarcana.request": "Alles anfordern",
   "gui.colonyarcana.clear": "Leeren",
-  "message.colonyarcana.mailbox.requested_many": "%s Anforderungen aufgegeben (Lieferung in wenigen Sekunden)"
+  "message.colonyarcana.mailbox.requested_many": "%s Anforderungen aufgegeben (Lieferung in wenigen Sekunden)",
+  "gui.colonyarcana.capacity": "Platz: %s / %s",
+  "gui.colonyarcana.full": "Kein Platz mehr in der Lieferung.",
+  "gui.colonyarcana.limited": "Auf %s begrenzt"
 }

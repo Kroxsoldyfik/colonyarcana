@@ -31,5 +31,8 @@
   "gui.colonyarcana.amount_hint": "Click an amount and type",
   "gui.colonyarcana.request": "Request all",
   "gui.colonyarcana.clear": "Clear",
-  "message.colonyarcana.mailbox.requested_many": "%s requests placed (delivery in a few seconds)"
+  "message.colonyarcana.mailbox.requested_many": "%s requests placed (delivery in a few seconds)",
+  "gui.colonyarcana.capacity": "Space: %s / %s",
+  "gui.colonyarcana.full": "No more space in the delivery.",
+  "gui.colonyarcana.limited": "Limited to %s"
 }

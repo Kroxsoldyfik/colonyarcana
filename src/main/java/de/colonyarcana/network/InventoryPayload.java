@@ -12,9 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Server -> Client: Gegenstaende und Mengen aller Lagerhaeuser, optional mit dem Briefkasten, ueber den angefordert wird.
+ * Server -> Client: Gegenstaende und Mengen aller Lagerhaeuser, 
  */
-public record InventoryPayload(List<Entry> entries, Optional<BlockPos> mailbox, int amount, List<Entry> favorites) implements CustomPacketPayload
+public record InventoryPayload(List<Entry> entries, Optional<BlockPos> mailbox, int capacity, List<Entry> favorites) implements CustomPacketPayload
 {
     public static final int MAX_ENTRIES = 4000;
     public static final int MAX_FAVORITES = 54;
@@ -31,7 +31,7 @@ public record InventoryPayload(List<Entry> entries, Optional<BlockPos> mailbox, 
 
     public static final StreamCodec<RegistryFriendlyByteBuf, InventoryPayload> STREAM_CODEC =
       StreamCodec.composite(ENTRY_CODEC.apply(ByteBufCodecs.list(MAX_ENTRIES)), InventoryPayload::entries,
-        ByteBufCodecs.optional(BlockPos.STREAM_CODEC), InventoryPayload::mailbox, ByteBufCodecs.VAR_INT, InventoryPayload::amount, ENTRY_CODEC.apply(ByteBufCodecs.list(MAX_FAVORITES)), InventoryPayload::favorites, InventoryPayload::new);
+        ByteBufCodecs.optional(BlockPos.STREAM_CODEC), InventoryPayload::mailbox, ByteBufCodecs.VAR_INT, InventoryPayload::capacity, ENTRY_CODEC.apply(ByteBufCodecs.list(MAX_FAVORITES)), InventoryPayload::favorites, InventoryPayload::new);
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type()

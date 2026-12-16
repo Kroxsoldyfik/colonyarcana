@@ -56,6 +56,15 @@ public class WarehouseListScreen extends Screen
         return Math.max(1, (height - LIST_TOP - 20) / ROW_HEIGHT);
     }
 
+    /**
+     * Kein Unschaerfe-Effekt, nur leicht abdunkeln.
+     */
+    @Override
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
+    {
+        graphics.fill(0, 0, width, height, 0x99000000);
+    }
+
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
     {

@@ -58,7 +58,7 @@ public final class ClientPayloadHandler
         {
             if (payload.mailbox().isPresent())
             {
-                Minecraft.getInstance().setScreen(new MailboxRequestScreen(payload.entries(), payload.mailbox().get(), payload.amount(), payload.favorites()));
+                Minecraft.getInstance().setScreen(new MailboxRequestScreen(payload.entries(), payload.mailbox().get(), payload.capacity(), payload.favorites()));
             }
             else
             {
