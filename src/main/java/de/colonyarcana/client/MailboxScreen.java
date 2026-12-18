@@ -35,12 +35,14 @@ public class MailboxScreen extends AbstractContainerScreen<MailboxMenu>
     }
 
     /**
-     * Kein Unschaerfe-Effekt: Statt des Standard-Hintergrunds wird nur leicht abgedunkelt.
+     * Kein Unschaerfe-Effekt: Statt des Standard-Hintergrunds wird nur leicht abgedunkelt. Der Fensterhintergrund (Flaeche und
+     * Slots) wird hier gezeichnet, weil Minecraft ihn bei Kisten-Fenstern an dieser Stelle zeichnet.
      */
     @Override
     public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
     {
         graphics.fill(0, 0, width, height, 0x66000000);
+        renderBg(graphics, partialTick, mouseX, mouseY);
     }
 
     @Override

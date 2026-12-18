@@ -10,6 +10,7 @@ import com.minecolonies.core.client.render.worldevent.HighlightManager;
 import com.minecolonies.core.client.render.worldevent.highlightmanager.TimedBoxRenderData;
 import de.colonyarcana.network.InventoryPayload;
 import de.colonyarcana.network.LocationsPayload;
+import de.colonyarcana.network.SocketListPayload;
 import de.colonyarcana.network.SnapshotPayload;
 import java.time.Duration;
 import net.minecraft.client.Minecraft;
@@ -99,6 +100,22 @@ public final class ClientPayloadHandler
                     .setDuration(Duration.ofSeconds(60))
                     .addText(String.valueOf(count))
                     .setColor(color));
+            }
+        });
+    }
+
+    public static void handleSocketList(final SocketListPayload payload, final IPayloadContext ctx)
+    {
+        ctx.enqueueWork(() ->
+        {
+            final Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.screen instanceof SocketScreen screen)
+            {
+                screen.update(payload);
+            }
+            else
+            {
+                minecraft.setScreen(new SocketScreen(payload));
             }
         });
     }

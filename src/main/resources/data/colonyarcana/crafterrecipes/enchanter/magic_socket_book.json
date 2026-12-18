@@ -1,0 +1,24 @@
+{
+  "type": "recipe",
+  "crafter": "enchanter_custom",
+  "inputs": [
+    {
+      "id": "colonyarcana:socket_book"
+    },
+    {
+      "id": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "id": "minecraft:echo_shard",
+      "count": 2
+    }
+  ],
+  "intermediate": "minecraft:air",
+  "min-building-level": 4,
+  "result": {
+    "count": 1,
+    "id": "colonyarcana:magic_socket_book"
+  },
+  "show-tooltip": true
+}

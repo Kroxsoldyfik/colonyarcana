@@ -145,7 +145,7 @@ public final class ServerPayloadHandler
             final List<InventoryPayload.Entry> favorites = new ArrayList<>();
             if (mailbox.isPresent() && level.getBlockEntity(mailbox.get()) instanceof MagicMailboxBlockEntity box)
             {
-                capacity = box.getFreeCapacity();
+                capacity = box.getFreeSlots();
                 for (final MagicMailboxBlockEntity.Favorite favorite : box.getFavorites())
                 {
                     favorites.add(new InventoryPayload.Entry(favorite.stack().copyWithCount(1), favorite.amount()));
@@ -215,7 +215,7 @@ public final class ServerPayloadHandler
 
     /**
      * Briefkasten: Auswahlliste speichern und, wenn gewuenscht, alle Eintraege aus dem Lagerhaus anfordern.
-     * Insgesamt wird nie mehr angefordert, als noch in die Lieferung passt. Nach einer Anforderung wird die Auswahl geleert.
+     * Insgesamt werden nie mehr Plaetze angefordert, als in der Lieferung frei sind (jeder angefangene Stapel zaehlt als ganzer Platz). Nach einer Anforderung wird die Auswahl geleert.
      */
     public static void handleSubmit(final MailboxSubmitPayload payload, final IPayloadContext ctx)
     {
@@ -262,20 +262,21 @@ public final class ServerPayloadHandler
                 return;
             }
 
-            int remaining = mailbox.getFreeCapacity();
+            int remainingSlots = mailbox.getFreeSlots();
             int queued = 0;
             for (final MagicMailboxBlockEntity.Favorite favorite : favorites)
             {
-                if (remaining <= 0)
+                if (remainingSlots <= 0)
                 {
                     break;
                 }
-                final int amount = Math.min(favorite.amount(), remaining);
+                final int perStack = Math.max(1, favorite.stack().getMaxStackSize());
+                final int amount = Math.min(favorite.amount(), remainingSlots * perStack);
                 if (!mailbox.queueRequest(favorite.stack(), amount))
                 {
                     break;
                 }
-                remaining -= amount;
+                remainingSlots -= MagicMailboxBlockEntity.slotsFor(favorite.stack(), amount);
                 queued++;
             }
 

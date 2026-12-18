@@ -35,7 +35,7 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     public static final int OUTPUT_SLOTS = 9;
     public static final int SIZE = INPUT_SLOTS + OUTPUT_SLOTS;
     /**
-     * Hoechstmenge, die insgesamt in der Lieferung liegen und angefordert sein darf.
+     * Hoechstmenge pro Eintrag (9 volle Stapel zu je 64).
      */
     public static final int MAX_AMOUNT = OUTPUT_SLOTS * 64;
     public static final int MAX_FAVORITES = 54;
@@ -100,34 +100,43 @@ public class MagicMailboxBlockEntity extends BlockEntity implements MenuProvider
     }
 
     /**
-     * Anzahl aller Gegenstaende, die gerade in der Lieferung liegen.
+     * Wie viele Plaetze ein Gegenstand in der gewuenschten Menge belegt (jeder angefangene Stapel zaehlt als ganzer Platz).
      */
-    public int getOutputItemCount()
+    public static int slotsFor(final ItemStack stack, final int amount)
     {
-        int count = 0;
-        for (int slot = INPUT_SLOTS; slot < SIZE; slot++)
-        {
-            count += container.getItem(slot).getCount();
-        }
-        return count;
+        final int perStack = Math.max(1, stack.getMaxStackSize());
+        return (Math.max(0, amount) + perStack - 1) / perStack;
     }
 
-    private int getPendingTotal()
+    private int occupiedOutputSlots()
     {
-        int total = 0;
+        int occupied = 0;
+        for (int slot = INPUT_SLOTS; slot < SIZE; slot++)
+        {
+            if (!container.getItem(slot).isEmpty())
+            {
+                occupied++;
+            }
+        }
+        return occupied;
+    }
+
+    private int pendingSlots()
+    {
+        int slots = 0;
         for (final Pending request : pending)
         {
-            total += request.amount();
+            slots += slotsFor(request.template(), request.amount());
         }
-        return total;
+        return slots;
     }
 
     /**
-     * Wie viele Gegenstaende noch angefordert werden duerfen: Hoechstmenge minus Inhalt der Lieferung minus bereits offene Anforderungen.
+     * Wie viele Plaetze der Lieferung noch angefordert werden duerfen: 9 minus belegte Plaetze minus Plaetze bereits offener Anforderungen.
      */
-    public int getFreeCapacity()
+    public int getFreeSlots()
     {
-        return Math.max(0, MAX_AMOUNT - getOutputItemCount() - getPendingTotal());
+        return Math.max(0, OUTPUT_SLOTS - occupiedOutputSlots() - pendingSlots());
     }
 
     /**

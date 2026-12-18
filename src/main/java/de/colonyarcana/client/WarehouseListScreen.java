@@ -68,7 +68,6 @@ public class WarehouseListScreen extends Screen
     @Override
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick)
     {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
 
         final int left = width / 2 - LIST_WIDTH / 2;
